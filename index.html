@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Traffic Control Centre</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-content">
+                <h1>Traffic Control Centre</h1>
+                <div class="header-right">
+                    <button class="btn-theme-toggle" id="theme-toggle" title="Toggle Dark Mode">
+                        <span class="theme-icon">🌙</span>
+                    </button>
+                    <span class="operator-name">Operator: <strong>Rajesh Kumar</strong></span>
+                    <button class="btn-logout">Logout</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="main-nav">
+            <button class="nav-btn active" data-view="overview">Intersections</button>
+            <button class="nav-btn" data-view="analytics">Analytics</button>
+            <button class="nav-btn" data-view="settings">Settings</button>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Overview View (Default) - Now called Intersections -->
+            <div id="overview-view" class="view active">
+                <div class="view-header">
+                    <h2>Intersections - <span id="intersection-count">12</span> Active</h2>
+                    <div class="view-controls">
+                        <button class="btn-refresh" id="refresh-overview">🔄 Refresh</button>
+                    </div>
+                </div>
+                
+                <div class="intersection-grid" id="intersection-grid">
+                    <!-- Intersection cards will be dynamically generated -->
+                </div>
+
+                <div class="system-status">
+                    <h3>System Status</h3>
+                    <div class="status-items">
+                        <div class="status-item success">
+                            <span class="status-icon">✓</span>
+                            <span>All systems operational</span>
+                        </div>
+                        <div class="status-item info" id="ai-suggestions-count">
+                            <span class="status-icon">💡</span>
+                            <span>0 AI suggestions pending review</span>
+                        </div>
+                        <div class="status-item" id="emergency-status">
+                            <span class="status-icon">🚨</span>
+                            <span>No emergency alerts</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detailed Intersection View -->
+            <div id="intersection-view" class="view">
+                <div class="view-header">
+                    <button class="btn-back" id="back-to-overview">← Back to Overview</button>
+                    <h2 id="intersection-name">ITO Intersection - Bahadur Shah Zafar Marg & Tilak Marg</h2>
+                </div>
+
+                <div class="intersection-detail-container">
+                    <!-- Left Panel: Intersection Visualization -->
+                    <div class="intersection-visualization">
+                        <div class="visualization-controls">
+                            <button class="view-toggle active" data-view="schematic">Schematic View</button>
+                            <button class="view-toggle" data-view="camera">Camera View</button>
+                        </div>
+
+                        <!-- Schematic View -->
+                        <div id="schematic-view" class="visualization-content active">
+                            <div class="intersection-schematic" id="intersection-schematic">
+                                <!-- Schematic will be rendered by JavaScript -->
+                            </div>
+                        </div>
+
+                        <!-- Camera View -->
+                        <div id="camera-view" class="visualization-content">
+                            <div class="camera-feed" id="camera-feed">
+                                <div class="camera-placeholder">
+                                    <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; z-index: 1;">
+                                        <div style="font-size: 2rem; margin-bottom: 1rem;">📹</div>
+                                        <div>Live Camera Feed Simulation</div>
+                                        <div style="font-size: 0.9rem; margin-top: 0.5rem; opacity: 0.8;">Traffic monitoring view with real-time annotations</div>
+                                    </div>
+                                    <div class="camera-overlay">
+                                        <div class="camera-annotation" style="top: 20%; left: 30%;">
+                                            <span class="annotation-label">N: <span id="cam-n-count">0</span></span>
+                                        </div>
+                                        <div class="camera-annotation" style="top: 70%; left: 30%;">
+                                            <span class="annotation-label">S: <span id="cam-s-count">0</span></span>
+                                        </div>
+                                        <div class="camera-annotation" style="top: 45%; left: 10%;">
+                                            <span class="annotation-label">W: <span id="cam-w-count">0</span></span>
+                                        </div>
+                                        <div class="camera-annotation" style="top: 45%; left: 70%;">
+                                            <span class="annotation-label">E: <span id="cam-e-count">0</span></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Panel: Metrics and Controls -->
+                    <div class="intersection-controls">
+                        <!-- Live Metrics -->
+                        <div class="metrics-panel">
+                            <h3>Live Metrics</h3>
+                            <div class="metric-item">
+                                <label>Current Phase:</label>
+                                <span class="metric-value" id="current-phase">N-S Green</span>
+                            </div>
+                            <div class="metric-item">
+                                <label>Time Remaining:</label>
+                                <span class="metric-value" id="time-remaining">12s</span>
+                            </div>
+                            
+                            <div class="metric-section">
+                                <h4>Vehicle Counts</h4>
+                                <div class="metric-row">
+                                    <span>North:</span>
+                                    <span class="metric-value" id="vehicles-north">0</span>
+                                </div>
+                                <div class="metric-row">
+                                    <span>South:</span>
+                                    <span class="metric-value" id="vehicles-south">0</span>
+                                </div>
+                                <div class="metric-row">
+                                    <span>East:</span>
+                                    <span class="metric-value" id="vehicles-east">0</span>
+                                </div>
+                                <div class="metric-row">
+                                    <span>West:</span>
+                                    <span class="metric-value" id="vehicles-west">0</span>
+                                </div>
+                            </div>
+
+                            <div class="metric-section">
+                                <h4>Queue Lengths</h4>
+                                <div class="metric-row">
+                                    <span>N-S:</span>
+                                    <span class="metric-value" id="queue-ns">0m</span>
+                                </div>
+                                <div class="metric-row">
+                                    <span>E-W:</span>
+                                    <span class="metric-value" id="queue-ew">0m</span>
+                                </div>
+                            </div>
+
+                            <div class="metric-section">
+                                <h4>Average Wait Times</h4>
+                                <div class="metric-row">
+                                    <span>N-S:</span>
+                                    <span class="metric-value" id="wait-ns">0s</span>
+                                </div>
+                                <div class="metric-row">
+                                    <span>E-W:</span>
+                                    <span class="metric-value" id="wait-ew">0s</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- AI Suggestions Panel -->
+                        <div class="ai-suggestions-panel">
+                            <div class="panel-header-with-badge">
+                                <h3>Intelligent Recommendations</h3>
+                                <span class="ai-badge">AI</span>
+                            </div>
+                            <div id="ai-suggestions-list">
+                                <!-- AI suggestions will be dynamically generated -->
+                            </div>
+                        </div>
+
+                        <!-- Manual Override Controls -->
+                        <div class="manual-controls-panel">
+                            <h3>Manual Override Controls</h3>
+                            <div class="control-group">
+                                <label>
+                                    <input type="checkbox" id="enable-manual">
+                                    Enable Manual Control
+                                </label>
+                            </div>
+                            
+                            <div id="manual-controls" class="manual-controls-content" style="display: none;">
+                                <div class="control-group">
+                                    <label>Signal Phase:</label>
+                                    <div class="phase-buttons">
+                                        <button class="phase-btn" data-phase="ns">N-S Green</button>
+                                        <button class="phase-btn" data-phase="ew">E-W Green</button>
+                                        <button class="phase-btn" data-phase="all-red">All Red</button>
+                                        <button class="phase-btn active" data-phase="auto">Auto</button>
+                                    </div>
+                                </div>
+
+                                <div class="control-group">
+                                    <label>N-S Duration: <span id="ns-duration-value">45</span>s</label>
+                                    <input type="range" id="ns-duration" min="15" max="90" value="45" class="slider">
+                                    <div class="slider-labels">
+                                        <span>15s</span>
+                                        <span>45s</span>
+                                        <span>90s</span>
+                                    </div>
+                                </div>
+
+                                <div class="control-group">
+                                    <label>E-W Duration: <span id="ew-duration-value">30</span>s</label>
+                                    <input type="range" id="ew-duration" min="15" max="90" value="30" class="slider">
+                                    <div class="slider-labels">
+                                        <span>15s</span>
+                                        <span>45s</span>
+                                        <span>90s</span>
+                                    </div>
+                                </div>
+
+                                <div class="ai-feedback" id="ai-feedback">
+                                    <!-- AI feedback will appear here -->
+                                </div>
+
+                                <div class="control-actions">
+                                    <button class="btn-primary" id="apply-override">Apply Override</button>
+                                    <button class="btn-secondary" id="cancel-override">Cancel</button>
+                                    <button class="btn-emergency" id="emergency-mode">Emergency Mode</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analytics View -->
+            <div id="analytics-view" class="view">
+                <div class="view-header">
+                    <h2>Analytics & Reports</h2>
+                    <div class="view-controls">
+                        <select id="analytics-timeframe" class="analytics-select">
+                            <option value="today">Today</option>
+                            <option value="week">This Week</option>
+                            <option value="month">This Month</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="analytics-content">
+                    <div class="analytics-grid">
+                        <div class="analytics-card">
+                            <h3>Performance Overview</h3>
+                            <div class="analytics-metric">
+                                <div class="metric-label">Average Wait Time</div>
+                                <div class="metric-value-large" id="avg-wait-time">45s</div>
+                                <div class="metric-change positive">↓ 12% from yesterday</div>
+                            </div>
+                            <div class="analytics-metric">
+                                <div class="metric-label">Total Interventions</div>
+                                <div class="metric-value-large" id="total-interventions">23</div>
+                                <div class="metric-change">Today</div>
+                            </div>
+                            <div class="analytics-metric">
+                                <div class="metric-label">AI Suggestion Acceptance Rate</div>
+                                <div class="metric-value-large" id="ai-acceptance">78%</div>
+                                <div class="metric-change positive">↑ 5% improvement</div>
+                            </div>
+                        </div>
+                        
+                        <div class="analytics-card">
+                            <h3>Peak Hour Analysis</h3>
+                            <div class="peak-hour-chart">
+                                <div class="chart-bar-container">
+                                    <div class="chart-bar-label">7-8 AM</div>
+                                    <div class="chart-bar">
+                                        <div class="chart-bar-fill" style="width: 85%; background: #FF9800;"></div>
+                                    </div>
+                                    <span class="chart-value">85%</span>
+                                </div>
+                                <div class="chart-bar-container">
+                                    <div class="chart-bar-label">8-9 AM</div>
+                                    <div class="chart-bar">
+                                        <div class="chart-bar-fill" style="width: 95%; background: #F44336;"></div>
+                                    </div>
+                                    <span class="chart-value">95%</span>
+                                </div>
+                                <div class="chart-bar-container">
+                                    <div class="chart-bar-label">9-10 AM</div>
+                                    <div class="chart-bar">
+                                        <div class="chart-bar-fill" style="width: 75%; background: #FF9800;"></div>
+                                    </div>
+                                    <span class="chart-value">75%</span>
+                                </div>
+                                <div class="chart-bar-container">
+                                    <div class="chart-bar-label">5-6 PM</div>
+                                    <div class="chart-bar">
+                                        <div class="chart-bar-fill" style="width: 90%; background: #F44336;"></div>
+                                    </div>
+                                    <span class="chart-value">90%</span>
+                                </div>
+                                <div class="chart-bar-container">
+                                    <div class="chart-bar-label">6-7 PM</div>
+                                    <div class="chart-bar">
+                                        <div class="chart-bar-fill" style="width: 88%; background: #FF9800;"></div>
+                                    </div>
+                                    <span class="chart-value">88%</span>
+                                </div>
+                            </div>
+                            <p class="chart-note">Traffic volume as percentage of capacity</p>
+                        </div>
+                        
+                        <div class="analytics-card">
+                            <h3>Top Performing Intersections</h3>
+                            <div class="performance-list" id="top-intersections">
+                                <!-- Will be populated by JavaScript -->
+                            </div>
+                        </div>
+                        
+                        <div class="analytics-card">
+                            <h3>Emergency Responses</h3>
+                            <div class="analytics-metric">
+                                <div class="metric-label">Total Emergencies</div>
+                                <div class="metric-value-large" id="total-emergencies">5</div>
+                                <div class="metric-change">This week</div>
+                            </div>
+                            <div class="analytics-metric">
+                                <div class="metric-label">Average Response Time</div>
+                                <div class="metric-value-large" id="avg-response-time">1m 42s</div>
+                                <div class="metric-change positive">↓ 8s improvement</div>
+                            </div>
+                            <div class="analytics-metric">
+                                <div class="metric-label">Success Rate</div>
+                                <div class="metric-value-large" id="emergency-success">100%</div>
+                                <div class="metric-change positive">All routes cleared successfully</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings View -->
+            <div id="settings-view" class="view">
+                <div class="view-header">
+                    <h2>System Settings</h2>
+                </div>
+                <div class="settings-content">
+                    <div class="settings-grid">
+                        <div class="settings-section">
+                            <h3>AI Configuration</h3>
+                            <div class="setting-item">
+                                <label>
+                                    <input type="checkbox" id="ai-auto-mode" checked>
+                                    <span>Automatic AI Recommendations</span>
+                                </label>
+                                <p class="setting-description">Enable AI to automatically generate traffic optimization suggestions</p>
+                            </div>
+                            <div class="setting-item">
+                                <label>
+                                    <input type="checkbox" id="ai-emergency-auto" checked>
+                                    <span>Auto-Activate Emergency Routes</span>
+                                </label>
+                                <p class="setting-description">Automatically activate emergency vehicle priority routes</p>
+                            </div>
+                            <div class="setting-item">
+                                <label>
+                                    AI Confidence Threshold:
+                                    <select id="ai-confidence" class="setting-select">
+                                        <option value="70">High (70%+)</option>
+                                        <option value="50" selected>Medium (50%+)</option>
+                                        <option value="30">Low (30%+)</option>
+                                    </select>
+                                </label>
+                                <p class="setting-description">Minimum confidence level for AI suggestions</p>
+                            </div>
+                        </div>
+
+                        <div class="settings-section">
+                            <h3>Traffic Monitoring</h3>
+                            <div class="setting-item">
+                                <label>
+                                    Update Frequency:
+                                    <select id="update-frequency" class="setting-select">
+                                        <option value="1">Every 1 second</option>
+                                        <option value="2" selected>Every 2 seconds</option>
+                                        <option value="5">Every 5 seconds</option>
+                                        <option value="10">Every 10 seconds</option>
+                                    </select>
+                                </label>
+                                <p class="setting-description">How often the dashboard refreshes traffic data</p>
+                            </div>
+                            <div class="setting-item">
+                                <label>
+                                    Alert Thresholds:
+                                    <div class="threshold-controls">
+                                        <div class="threshold-item">
+                                            <span>Moderate:</span>
+                                            <input type="number" id="threshold-moderate" value="60" min="30" max="120" class="threshold-input">
+                                            <span>seconds</span>
+                                        </div>
+                                        <div class="threshold-item">
+                                            <span>High:</span>
+                                            <input type="number" id="threshold-high" value="90" min="60" max="180" class="threshold-input">
+                                            <span>seconds</span>
+                                        </div>
+                                    </div>
+                                </label>
+                                <p class="setting-description">Wait time thresholds for congestion alerts</p>
+                            </div>
+                        </div>
+
+                        <div class="settings-section">
+                            <h3>Display Preferences</h3>
+                            <div class="setting-item">
+                                <label>
+                                    <input type="checkbox" id="show-camera-view" checked>
+                                    <span>Show Camera View Option</span>
+                                </label>
+                            </div>
+                            <div class="setting-item">
+                                <label>
+                                    <input type="checkbox" id="show-ai-badges" checked>
+                                    <span>Show AI Badges on Recommendations</span>
+                                </label>
+                            </div>
+                            <div class="setting-item">
+                                <label>
+                                    Default View:
+                                    <select id="default-view" class="setting-select">
+                                        <option value="schematic" selected>Schematic</option>
+                                        <option value="camera">Camera</option>
+                                    </select>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="settings-section">
+                            <h3>System Information</h3>
+                            <div class="info-grid">
+                                <div class="info-item">
+                                    <span class="info-label">System Version:</span>
+                                    <span class="info-value">v2.1.0</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">AI Engine:</span>
+                                    <span class="info-value">Active</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">Active Intersections:</span>
+                                    <span class="info-value" id="settings-intersection-count">12</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">Last System Update:</span>
+                                    <span class="info-value" id="last-update">Today, 08:00 AM</span>
+                                </div>
+                            </div>
+                            <div class="settings-actions">
+                                <button class="btn-primary" id="save-settings">Save Settings</button>
+                                <button class="btn-secondary" id="reset-settings">Reset to Defaults</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Emergency Alert Modal -->
+    <div id="emergency-modal" class="modal" style="display: none;">
+        <div class="modal-content emergency-modal">
+            <div class="emergency-header">
+                <div class="emergency-icon-container">
+                    <div class="emergency-icon-pulse"></div>
+                    <span class="emergency-icon">🚨</span>
+                </div>
+                <div class="emergency-title-section">
+                    <h2>Emergency Vehicle Detected</h2>
+                    <p class="emergency-subtitle">Priority route activation required</p>
+                </div>
+            </div>
+            
+            <div class="emergency-details" id="emergency-details">
+                <!-- Emergency details will be populated by JavaScript -->
+            </div>
+            
+            <div class="emergency-route-visualization" id="emergency-route-viz">
+                <!-- Route visualization will be populated by JavaScript -->
+            </div>
+            
+            <div class="emergency-actions">
+                <button class="btn-emergency btn-emergency-primary" id="activate-emergency">
+                    <span class="btn-icon">✓</span>
+                    Activate Emergency Route
+                </button>
+                <div class="emergency-secondary-actions">
+                    <button class="btn-secondary" id="view-emergency-details">View Details</button>
+                    <button class="btn-secondary" id="dismiss-emergency">Dismiss</button>
+                </div>
+            </div>
+            
+            <div class="emergency-countdown" id="emergency-countdown">
+                <div class="countdown-label">Auto-activation in</div>
+                <div class="countdown-timer">
+                    <span class="countdown-number" id="countdown-time">10</span>
+                    <span class="countdown-unit">seconds</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/trafficSimulator.js"></script>
+    <script src="js/aiEngine.js"></script>
+    <script src="js/intersectionView.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
+
